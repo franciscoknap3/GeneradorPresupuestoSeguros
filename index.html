@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de presupuestos · FakSeguros</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="edit">
+<div class="app">
+<aside class="panel">
+ <div class="ph"><div class="mk">🛡️</div><div><h1>Generador de presupuestos</h1><p class="sub">Completá los datos y mirá el presupuesto en vivo</p></div></div>
+ <div class="bar"><button class="btn p" data-act="pdf">Descargar PDF</button><button class="btn wa" data-act="wa">Enviar por WhatsApp</button><button class="btn" data-act="print">Imprimir</button><button class="btn" data-act="reset">Restablecer</button></div>
+ <div class="tabs"><button class="btn on" data-act="tab" data-v="edit">✏️ Editar</button><button class="btn" data-act="tab" data-v="view">👁️ Vista previa</button></div>
+ <div id="form"></div>
+</aside>
+<main class="stage" id="stage"><div class="scaler" id="scaler"><div id="sheets"></div></div></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
