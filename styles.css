@@ -1,7 +1,7 @@
 /* ==== Tokens del panel (el acento --ac lo toma del color principal elegido) ==== */
 :root{
  --bg:#EEF1F5;--panel:#fff;--ink:#18202C;--mut:#5E6A7B;--line:#DFE4EB;--line2:#CDD5E0;--in:#F8F9FB;--th:#EEF1F5;--hov:#F1F4F8;
- --ac:#14284B;--btn:#18202C;--btn-ink:#fff;
+ --ac:#12305A;--btn:#18202C;--btn-ink:#fff;
  --sh:0 1px 2px rgba(16,24,40,.05),0 10px 32px rgba(16,24,40,.08);
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
@@ -85,8 +85,8 @@ textarea{resize:vertical;line-height:1.5}
 #sheets{display:flex;flex-direction:column;gap:28px}
 
 /* ==== Hoja A4 del presupuesto ==== */
-.sheet{--c1:#14284B;--c2:#2F6DB5;--c3:#C99A2E;--f:Helvetica,Arial,sans-serif;--fh:Helvetica,Arial,sans-serif;--r:10px;
- --c2t:#E3ECF6;--c1s:rgba(20,40,75,.18);--k:#1A2230;--m:#5D6776;--ln:#E4E8EE;--tint:#F7F8FA;
+.sheet{--c1:#12305A;--c2:#1FA2A6;--c3:#F2B632;--f:Helvetica,Arial,sans-serif;--fh:Helvetica,Arial,sans-serif;--r:10px;
+ --c2t:#DDF1F2;--c1s:rgba(18,48,90,.18);--k:#1A2230;--m:#5D6776;--ln:#E4E8EE;--tint:#F7F8FA;
  width:794px;height:1123px;background:#fff;color:var(--k);font-family:var(--f);display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(16,24,40,.08),0 18px 48px rgba(16,24,40,.16);overflow:hidden}
 .tr h2,.card h4,.st,.nt h3,.brand b,.pr,.ft b,.tot b{font-family:var(--fh)}
 

@@ -8,7 +8,7 @@ const SANS="Helvetica,Arial,sans-serif",ROUND="'Trebuchet MS','Segoe UI',Verdana
 const FONTS={sans:[SANS,SANS],serif:[SANS,SERIF],round:[ROUND,ROUND]};
 const KEY="fakseg_v2";
 const DEF=()=>({
- brand:{name:"FakSeguros",slogan:"Asesoramiento y seguros a tu medida",title:"PRESUPUESTO",subtitle:"DE SEGURO",c1:"#14284B",c2:"#2F6DB5",c3:"#C99A2E",logo:"",logoH:54,logoBox:false,showName:true,font:"sans",head:"light",round:10},
+ brand:{name:"FakSeguros",slogan:"Asesoramiento y seguros a tu medida",title:"PRESUPUESTO",subtitle:"DE SEGURO",c1:"#12305A",c2:"#1FA2A6",c3:"#F2B632",logo:"",logoH:54,logoBox:false,showName:true,font:"sans",head:"grad",round:12},
  meta:{num:"FS-2026-0147",date:today(),days:7,period:"mes"},
  client:{name:"Juan Pérez",dni:"30.123.456",tel:"+54 9 260 000-0000",loc:"Mendoza"},
  risk:{type:"Automóvil particular",rows:[{k:"Vehículo",v:"Volkswagen Gol Trend"},{k:"Año / Uso",v:"2019 · Particular"},{k:"Dominio",v:"AB 123 CD"}],desc:"Vehículo de uso particular, guardado en garaje cerrado. Conductor principal: el titular. Se busca cobertura contra robo, incendio y daños a terceros."},
@@ -23,7 +23,7 @@ const DEF=()=>({
 });
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(DEF(),j);["brand","meta","show","adv"].forEach(k=>S[k]=Object.assign(DEF()[k],j[k]))}}catch(e){}
-{const o={c1:"#12305a",c2:"#1fa2a6",c3:"#f2b632"},d=DEF().brand;if(["c1","c2","c3"].every(k=>String(S.brand[k]).toLowerCase()===o[k])){["c1","c2","c3","head","round"].forEach(k=>S.brand[k]=d[k])}}
+{const o={c1:"#14284b",c2:"#2f6db5",c3:"#c99a2e"},d=DEF().brand;if(["c1","c2","c3"].every(k=>String(S.brand[k]).toLowerCase()===o[k])){["c1","c2","c3","head","round"].forEach(k=>S.brand[k]=d[k])}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
 const num=v=>(v===""||isNaN(Number(v)))?"–":Number(v).toLocaleString("es-AR");
@@ -59,7 +59,7 @@ function form(){
  $("#form").innerHTML=[
  D("palette","Diseño y colores",`${F("Nombre de la empresa","brand.name")}${F("Eslogan","brand.slogan")}<div class="g2">${F("Título","brand.title")}${F("Subtítulo","brand.subtitle")}</div>
   <div class="gc"><label>Principal<input type="color" data-p="brand.c1" value="${b.c1}"></label><label>Acento<input type="color" data-p="brand.c2" value="${b.c2}"></label><label>Detalle<input type="color" data-p="brand.c3" value="${b.c3}"></label></div>
-  <div class="g2">${SEL("Tipografía","brand.font",[["sans","Moderna"],["serif","Elegante"],["round","Redondeada"]])}${SEL("Encabezado","brand.head",[["light","Claro"],["grad","Degradado"],["solid","Sólido"]])}</div>${RG("Redondeo de esquinas","brand.round",0,24)}`,1),
+  <div class="g2">${SEL("Tipografía","brand.font",[["sans","Moderna"],["serif","Elegante"],["round","Redondeada"]])}${SEL("Encabezado","brand.head",[["grad","Degradado"],["solid","Sólido"],["light","Claro"]])}</div>${RG("Redondeo de esquinas","brand.round",0,24)}`,1),
  D("image","Logo del productor",`${FILE("Subir logo (PNG, JPG o SVG)","logo:0")}${b.logo?`<div class="thumb"><img src="${b.logo}" alt=""></div><button class="btn tx" data-act="nologo" style="margin-top:8px">Quitar logo</button>`:""}
   ${RG("Tamaño del logo","brand.logoH",30,100)}${CK("Logo sobre recuadro blanco (si tiene fondo blanco)","brand.logoBox")}${CK("Mostrar nombre y eslogan junto al logo","brand.showName")}`),
  D("file","Datos del presupuesto",`<div class="g3">${F("N.º","meta.num")}${F("Emisión","meta.date","date")}${F("Validez (días)","meta.days","number",'min="1"')}</div>${SEL("Período de los valores","meta.period",[["mes","Mensual"],["trimestre","Trimestral"],["semestre","Semestral"],["año","Anual"]])}`),
