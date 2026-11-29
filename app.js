@@ -8,7 +8,7 @@ const SANS="Helvetica,Arial,sans-serif",ROUND="'Trebuchet MS','Segoe UI',Verdana
 const FONTS={sans:[SANS,SANS],serif:[SANS,SERIF],round:[ROUND,ROUND]};
 const KEY="fakseg_v2";
 const DEF=()=>({
- brand:{name:"FakSeguros",slogan:"Asesoramiento y seguros a tu medida",title:"PRESUPUESTO",subtitle:"DE SEGURO",c1:"#12305A",c2:"#1FA2A6",c3:"#F2B632",logo:"",logoH:54,logoBox:false,showName:true,font:"sans",head:"grad",round:12},
+ brand:{name:"FakSeguros",slogan:"Asesoramiento y seguros a tu medida",title:"PRESUPUESTO",subtitle:"DE SEGURO",c1:"#14284B",c2:"#2F6DB5",c3:"#C99A2E",logo:"",logoH:54,logoBox:false,showName:true,font:"sans",head:"light",round:10},
  meta:{num:"FS-2026-0147",date:today(),days:7,period:"mes"},
  client:{name:"Juan Pérez",dni:"30.123.456",tel:"+54 9 260 000-0000",loc:"Mendoza"},
  risk:{type:"Automóvil particular",rows:[{k:"Vehículo",v:"Volkswagen Gol Trend"},{k:"Año / Uso",v:"2019 · Particular"},{k:"Dominio",v:"AB 123 CD"}],desc:"Vehículo de uso particular, guardado en garaje cerrado. Conductor principal: el titular. Se busca cobertura contra robo, incendio y daños a terceros."},
@@ -23,6 +23,7 @@ const DEF=()=>({
 });
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(DEF(),j);["brand","meta","show","adv"].forEach(k=>S[k]=Object.assign(DEF()[k],j[k]))}}catch(e){}
+{const o={c1:"#12305a",c2:"#1fa2a6",c3:"#f2b632"},d=DEF().brand;if(["c1","c2","c3"].every(k=>String(S.brand[k]).toLowerCase()===o[k])){["c1","c2","c3","head","round"].forEach(k=>S.brand[k]=d[k])}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
 const num=v=>(v===""||isNaN(Number(v)))?"–":Number(v).toLocaleString("es-AR");
@@ -36,33 +37,47 @@ const CK=(l,p)=>`<label class="chk"><input type="checkbox" data-p="${p}" ${get(S
 const RG=(l,p,a,b)=>`<label>${l}<input type="range" min="${a}" max="${b}" data-p="${p}" value="${get(S,p)}"></label>`;
 const coSel=(p,cur)=>{const l=[...new Set([...S.companies.map(c=>c.n),cur].filter(Boolean))];return`<label>Compañía<select data-p="${p}">${l.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`};
 const FILE=(l,k)=>`<label>${l}<input type="file" accept="image/*" data-img="${k}"></label>`;
-const D=(t,b,o)=>`<details ${o?"open":""}><summary>${t}</summary>${b}</details>`;
+const ICONS={
+ palette:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+ image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+ building:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+ eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+ list:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+ contact:'<path d="M16 2v2M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M8 2v2"/><circle cx="12" cy="11" r="3"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>'
+};
+const I=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const D=(ic,t,b,o)=>`<details ${o?"open":""}><summary>${I(ic)}${t}</summary>${b}</details>`;
 
 function form(){
  const open=[...document.querySelectorAll("#form details")].map(d=>d.open);
  const b=S.brand,n=S.opts.length;
  $("#form").innerHTML=[
- D("🎨 Diseño y colores",`${F("Nombre de la empresa","brand.name")}${F("Eslogan","brand.slogan")}<div class="g2">${F("Título","brand.title")}${F("Subtítulo","brand.subtitle")}</div>
-  <div class="gc"><label>Principal<input type="color" data-p="brand.c1" value="${b.c1}"></label><label>Acento<input type="color" data-p="brand.c2" value="${b.c2}"></label><label>Destacado<input type="color" data-p="brand.c3" value="${b.c3}"></label></div>
-  <div class="g2">${SEL("Tipografía","brand.font",[["sans","Moderna"],["serif","Elegante"],["round","Redondeada"]])}${SEL("Encabezado","brand.head",[["grad","Degradado"],["solid","Sólido"]])}</div>${RG("Redondeo de esquinas","brand.round",0,24)}`,1),
- D("🏷️ Logo del productor",`${FILE("Subir logo (PNG, JPG o SVG)","logo:0")}${b.logo?`<div class="thumb"><img src="${b.logo}" alt=""></div><button class="btn x" data-act="nologo" style="margin-top:8px">Quitar logo</button>`:""}
+ D("palette","Diseño y colores",`${F("Nombre de la empresa","brand.name")}${F("Eslogan","brand.slogan")}<div class="g2">${F("Título","brand.title")}${F("Subtítulo","brand.subtitle")}</div>
+  <div class="gc"><label>Principal<input type="color" data-p="brand.c1" value="${b.c1}"></label><label>Acento<input type="color" data-p="brand.c2" value="${b.c2}"></label><label>Detalle<input type="color" data-p="brand.c3" value="${b.c3}"></label></div>
+  <div class="g2">${SEL("Tipografía","brand.font",[["sans","Moderna"],["serif","Elegante"],["round","Redondeada"]])}${SEL("Encabezado","brand.head",[["light","Claro"],["grad","Degradado"],["solid","Sólido"]])}</div>${RG("Redondeo de esquinas","brand.round",0,24)}`,1),
+ D("image","Logo del productor",`${FILE("Subir logo (PNG, JPG o SVG)","logo:0")}${b.logo?`<div class="thumb"><img src="${b.logo}" alt=""></div><button class="btn tx" data-act="nologo" style="margin-top:8px">Quitar logo</button>`:""}
   ${RG("Tamaño del logo","brand.logoH",30,100)}${CK("Logo sobre recuadro blanco (si tiene fondo blanco)","brand.logoBox")}${CK("Mostrar nombre y eslogan junto al logo","brand.showName")}`),
- D("📄 Datos del presupuesto",`<div class="g3">${F("N.º","meta.num")}${F("Emisión","meta.date","date")}${F("Validez (días)","meta.days","number",'min="1"')}</div>${SEL("Período de los valores","meta.period",[["mes","Mensual"],["trimestre","Trimestral"],["semestre","Semestral"],["año","Anual"]])}`),
- D("👤 Cliente",`${F("Nombre","client.name")}<div class="g2">${F("DNI","client.dni")}${F("Teléfono","client.tel")}</div>${F("Localidad","client.loc")}`),
- D("🚗 Riesgo a asegurar",`${F("Tipo de seguro / riesgo","risk.type")}
-  ${S.risk.rows.map((r,i)=>`<div class="row"><label>Dato<input data-p="risk.rows.${i}.k" value="${esc(r.k)}"></label><label>Valor<input data-p="risk.rows.${i}.v" value="${esc(r.v)}"></label><button class="btn x" data-act="delrow" data-i="${i}">✕</button></div>`).join("")}
-  <button class="btn" data-act="addrow" style="margin-top:8px">+ Agregar dato</button>${T("Descripción del riesgo","risk.desc",5)}`),
- D("🏢 Compañías y logos",`${S.companies.map((c,i)=>`<div class="opt"><div class="row"><span class="th">${c.logo?`<img src="${c.logo}" alt="">`:"Sin logo"}</span><b style="flex:1">${esc(c.n)}</b><button class="btn x" data-act="delco" data-i="${i}">✕</button></div>${FILE("Subir logo de la compañía","co:"+i)}${c.logo?`<button class="btn x" data-act="nocolo" data-i="${i}" style="margin-top:6px">Quitar logo</button>`:""}</div>`).join("")}
-  <div class="row" style="margin-top:10px"><label>Nueva compañía<input id="newco" placeholder="Ej: Sancor Seguros"></label><button class="btn p" data-act="addco">Agregar</button></div>`,1),
- D(`🛡️ Opciones de cobertura (${n})`,`${S.opts.map((o,i)=>`<div class="opt"><div class="row"><label>Nombre del plan<input data-p="opts.${i}.name" value="${esc(o.name)}"></label><button class="btn" data-act="up" data-i="${i}">↑</button><button class="btn" data-act="down" data-i="${i}">↓</button>${n>1?`<button class="btn x" data-act="delopt" data-i="${i}">✕</button>`:""}</div>
+ D("file","Datos del presupuesto",`<div class="g3">${F("N.º","meta.num")}${F("Emisión","meta.date","date")}${F("Validez (días)","meta.days","number",'min="1"')}</div>${SEL("Período de los valores","meta.period",[["mes","Mensual"],["trimestre","Trimestral"],["semestre","Semestral"],["año","Anual"]])}`),
+ D("user","Cliente",`${F("Nombre","client.name")}<div class="g2">${F("DNI","client.dni")}${F("Teléfono","client.tel")}</div>${F("Localidad","client.loc")}`),
+ D("car","Riesgo a asegurar",`${F("Tipo de seguro / riesgo","risk.type")}
+  ${S.risk.rows.map((r,i)=>`<div class="row"><label>Dato<input data-p="risk.rows.${i}.k" value="${esc(r.k)}"></label><label>Valor<input data-p="risk.rows.${i}.v" value="${esc(r.v)}"></label><button class="btn x" data-act="delrow" data-i="${i}" aria-label="Quitar dato">${I("x")}</button></div>`).join("")}
+  <button class="btn add" data-act="addrow">${I("plus")}Agregar dato</button>${T("Descripción del riesgo","risk.desc",5)}`),
+ D("building","Compañías y logos",`${S.companies.map((c,i)=>`<div class="opt"><div class="row"><span class="th">${c.logo?`<img src="${c.logo}" alt="Logo de ${esc(c.n)}">`:"Sin logo"}</span><b style="flex:1">${esc(c.n)}</b><button class="btn x" data-act="delco" data-i="${i}" aria-label="Quitar compañía">${I("x")}</button></div>${FILE("Subir logo de la compañía","co:"+i)}${c.logo?`<button class="btn tx" data-act="nocolo" data-i="${i}" style="margin-top:6px">Quitar logo</button>`:""}</div>`).join("")}
+  <div class="row" style="margin-top:10px"><label>Nueva compañía<input id="newco" placeholder="Ej: Sancor Seguros"></label><button class="btn" data-act="addco">${I("plus")}Agregar</button></div>`,1),
+ D("shield",`Opciones de cobertura (${n})`,`${S.opts.map((o,i)=>`<div class="opt"><div class="row"><label>Nombre del plan<input data-p="opts.${i}.name" value="${esc(o.name)}"></label><button class="btn sq" data-act="up" data-i="${i}" aria-label="Subir opción" ${i===0?"disabled":""}>${I("up")}</button><button class="btn sq" data-act="down" data-i="${i}" aria-label="Bajar opción" ${i===n-1?"disabled":""}>${I("down")}</button>${n>1?`<button class="btn x" data-act="delopt" data-i="${i}" aria-label="Quitar opción">${I("x")}</button>`:""}</div>
   <div class="g2">${coSel(`opts.${i}.co`,o.co)}${F("Precio ($)",`opts.${i}.price`,"number",'min="0"')}</div>${F("Nota del plan (ej: franquicia)",`opts.${i}.note`)}${T("Coberturas (una por línea)",`opts.${i}.feats`,5)}
   <label class="chk"><input type="radio" name="rec" data-rec="${i}" ${S.rec===i?"checked":""}> Recomendada / elegida</label></div>`).join("")}
-  ${n<12?`<button class="btn p" data-act="addopt" style="margin-top:10px">+ Agregar opción</button>`:""}
+  ${n<12?`<button class="btn add" data-act="addopt">${I("plus")}Agregar opción</button>`:""}
   <div class="g2">${SEL("Columnas por fila","cols",[["auto","Automático (3 por hoja)"],["1","1"],["2","2"],["3","3"]])}${F("Suma asegurada ($)","sum","number",'min="0"')}</div>`,1),
- D("👁️ Secciones visibles",`${CK("Descripción del riesgo","show.desc")}${CK("Resumen con total","show.sum")}${CK("Condiciones y observaciones","show.notes")}${CK("Fecha de validez","show.valid")}`),
- D("📝 Condiciones",T("Una por línea (usá {dias} para la validez)","notes",6)),
- D("📇 Asesor y contacto",`${F("Nombre","adv.name")}${F("Cargo","adv.role")}${F("Matrícula","adv.mat")}<div class="g2">${F("WhatsApp","adv.wa")}${F("Email","adv.mail")}</div>${F("Web / Instagram","adv.web")}${T("Horario (una línea por renglón)","adv.hours",3)}
-  ${FILE("Firma o sello (opcional)","sign:0")}${S.adv.sign?`<div class="thumb"><img src="${S.adv.sign}" alt=""></div><button class="btn x" data-act="nosign" style="margin-top:8px">Quitar firma</button>`:""}`)
+ D("eye","Secciones visibles",`${CK("Descripción del riesgo","show.desc")}${CK("Resumen con total","show.sum")}${CK("Condiciones y observaciones","show.notes")}${CK("Fecha de validez","show.valid")}`),
+ D("list","Condiciones",T("Una por línea (usá {dias} para la validez)","notes",6)),
+ D("contact","Asesor y contacto",`${F("Nombre","adv.name")}${F("Cargo","adv.role")}${F("Matrícula","adv.mat")}<div class="g2">${F("WhatsApp","adv.wa")}${F("Email","adv.mail")}</div>${F("Web / Instagram","adv.web")}${T("Horario (una línea por renglón)","adv.hours",3)}
+  ${FILE("Firma o sello (opcional)","sign:0")}${S.adv.sign?`<div class="thumb"><img src="${S.adv.sign}" alt=""></div><button class="btn tx" data-act="nosign" style="margin-top:8px">Quitar firma</button>`:""}`)
  ].join("");
  document.querySelectorAll("#form details").forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});
 }
@@ -71,10 +86,10 @@ function preview(){
  const b=S.brand,m=S.meta,a=S.adv,box=$("#sheets"),sel=S.opts[S.rec]||S.opts[0],P=PER[m.period]||PER.mes;
  const perPage=S.cols==="auto"?3:Math.min(3,Math.max(1,+S.cols));
  const ft=FONTS[b.font]||FONTS.sans;
- const logo=b.logo?`<span class="lgw ${b.logoBox?"box":""}"><img src="${b.logo}" alt="" style="height:${+b.logoH||54}px"></span>`:`<svg viewBox="0 0 38 46"><path d="M0 6L19 0L38 6V26C38 40 19 46 19 46C19 46 0 40 0 26Z" fill="${esc(b.c2)}"/><text x="19" y="31" text-anchor="middle" fill="#fff" font-size="22" font-weight="700" font-family="Helvetica,Arial,sans-serif">${esc((b.name||"F")[0].toUpperCase())}</text></svg>`;
+ const logo=b.logo?`<span class="lgw ${b.logoBox?"box":""}"><img src="${b.logo}" alt="" style="height:${+b.logoH||54}px"></span>`:`<svg viewBox="0 0 38 46"><path d="M0 6L19 0L38 6V26C38 40 19 46 19 46C19 46 0 40 0 26Z" fill="${esc(b.head==="light"?b.c1:"#fff")}"/><text x="19" y="31" text-anchor="middle" fill="${esc(b.head==="light"?"#fff":b.c1)}" font-size="22" font-weight="700" font-family="Helvetica,Arial,sans-serif">${esc((b.name||"F")[0].toUpperCase())}</text></svg>`;
  const kv=(k,v)=>`<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
  const lg=nm=>{const c=S.companies.find(x=>x.n===nm);return c&&c.logo?`<img src="${c.logo}" alt="">`:""};
- const bg=b.head==="grad"?`linear-gradient(115deg,${b.c1} 55%,${b.c2})`:b.c1;
+ const dark=b.head==="grad"||b.head==="solid",bg=b.head==="grad"?`linear-gradient(115deg,${b.c1} 50%,${b.c2})`:b.c1,hs=dark?` style="background:${bg}"`:"",hc=dark?" dark":"";
 
  const pages=[];
  for(let i=0;i<S.opts.length;i+=perPage){
@@ -83,9 +98,9 @@ function preview(){
  if(!pages.length)pages.push([]);
  const totalPages=pages.length;
 
- const footerHTML=(pg)=>`<div class="ft"><div><small>TU ASESOR</small><b>${esc(a.name)}</b><div class="a">${esc(a.role)}</div>${a.mat?`<div class="a">${esc(a.mat)}</div>`:""}</div><div><small>CONTACTO</small>${a.wa?"WhatsApp: "+esc(a.wa)+"<br>":""}${esc(a.mail)}${a.web?"<br>"+esc(a.web):""}</div><div class="r"><small>HORARIO DE ATENCIÓN</small>${lines(a.hours).map(esc).join("<br>")}${totalPages>1?`<div class="pgnum">Página ${pg} de ${totalPages}</div>`:""}</div></div>`;
+ const footerHTML=(pg)=>`<div class="ft"><div><small>Tu asesor</small><b>${esc(a.name)}</b><div class="a">${esc(a.role)}</div>${a.mat?`<div class="a">${esc(a.mat)}</div>`:""}</div><div><small>Contacto</small>${a.wa?"WhatsApp: "+esc(a.wa)+"<br>":""}${esc(a.mail)}${a.web?"<br>"+esc(a.web):""}</div><div class="r"><small>Horario de atención</small>${lines(a.hours).map(esc).join("<br>")}${totalPages>1?`<div class="pgnum">Página ${pg} de ${totalPages}</div>`:""}</div></div>`;
 
- const cardsHTML=(items,cols)=>`<div class="cards" style="grid-template-columns:repeat(${cols},1fr)">${items.map(({o,origIdx})=>`<div class="card ${origIdx===S.rec?"rec":""}">${origIdx===S.rec?'<span class="tag">RECOMENDADO</span>':""}<h4>${esc(o.name)}</h4><div class="co">${lg(o.co)}<small>${esc(o.co)}</small></div><hr><div class="pr"><sup>$</sup>${num(o.price)}</div><small>${P[0]}</small>${o.note?`<br><span class="nb">${esc(o.note)}</span>`:""}<hr><ul>${lines(o.feats).map(x=>`<li><i class="ck"></i>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+ const cardsHTML=(items,cols)=>`<div class="cards" style="grid-template-columns:repeat(${cols},1fr)">${items.map(({o,origIdx})=>`<div class="card ${origIdx===S.rec?"rec":""}"><span class="band">${origIdx===S.rec?"Opción recomendada<i></i>":"Opción "+(origIdx+1)}</span><div class="in"><h4>${esc(o.name)}</h4><div class="co">${lg(o.co)}<small>${esc(o.co)}</small></div><div class="pb"><div class="pr"><sup>$</sup>${num(o.price)}</div><small>${P[0]}</small>${o.note?`<span class="nb">${esc(o.note)}</span>`:""}</div><ul>${lines(o.feats).map(x=>`<li><i class="ck"></i>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div>`;
 
  box.innerHTML=pages.map((items,pIdx)=>{
   const isFirst=pIdx===0;
@@ -93,20 +108,20 @@ function preview(){
   const cols=S.cols==="auto"?Math.min(3,Math.max(1,items.length)):Math.min(3,+S.cols);
 
   const headerHTML=isFirst
-   ?`<div class="sh" style="background:${bg}"><div class="brand">${logo}${b.showName===false?"":`<div><b>${esc(b.name)}</b><small>${esc(b.slogan)}</small></div>`}</div><div class="tr"><h2>${esc(b.title)}</h2><span>${esc(b.subtitle)}</span><strong>N.º ${esc(m.num)}</strong><em>Emitido: ${fd(m.date)}${S.show.valid?" · Válido hasta: "+fd(plus(m.date,m.days)):""}</em></div></div>`
-   :`<div class="sh sh-cont" style="background:${bg}"><div class="brand">${logo}${b.showName===false?"":`<div><b>${esc(b.name)}</b><small>Cotización para ${esc(S.client.name)} · ${esc(S.risk.type)}</small></div>`}</div><div class="tr"><span style="letter-spacing:1.5px;opacity:.9;font-weight:700">${esc(b.title)} ${esc(b.subtitle)}</span><strong>N.º ${esc(m.num)} · Hoja ${pIdx+1}/${totalPages}</strong></div></div>`;
+   ?`<div class="sh${hc}"${hs}><div class="brand">${logo}${b.showName===false?"":`<div><b>${esc(b.name)}</b><small>${esc(b.slogan)}</small></div>`}</div><div class="tr"><h2>${esc(b.title)}</h2><span>${esc(b.subtitle)}</span><dl class="meta"><dt>N.º</dt><dd>${esc(m.num)}</dd><dt>Emisión</dt><dd>${fd(m.date)}</dd>${S.show.valid?`<dt>Válido hasta</dt><dd>${fd(plus(m.date,m.days))}</dd>`:""}</dl></div></div>`
+   :`<div class="sh sh-cont${hc}"${hs}><div class="brand">${logo}${b.showName===false?"":`<div><b>${esc(b.name)}</b><small>Cotización para ${esc(S.client.name)} · ${esc(S.risk.type)}</small></div>`}</div><div class="tr"><h2>${esc(b.title)}</h2><dl class="meta"><dt>N.º</dt><dd>${esc(m.num)}</dd><dt>Hoja</dt><dd>${pIdx+1} de ${totalPages}</dd></dl></div></div>`;
 
   const clientBlock=isFirst?`<div class="two">
-   <div class="bx"><h5>DATOS DEL CLIENTE</h5>${kv("Nombre",S.client.name)}${kv("DNI",S.client.dni)}${kv("Teléfono",S.client.tel)}${kv("Localidad",S.client.loc)}</div>
-   <div class="bx"><h5>DATOS DEL RIESGO</h5>${kv("Tipo",S.risk.type)}${S.risk.rows.filter(r=>r.k||r.v).map(r=>kv(r.k,r.v)).join("")}</div></div>
-   ${S.show.desc&&S.risk.desc.trim()?`<div class="bx desc"><h5>DESCRIPCIÓN DEL RIESGO</h5>${esc(S.risk.desc.trim())}</div>`:""}`:"";
+   <div class="bx"><h5>Datos del cliente</h5>${kv("Nombre",S.client.name)}${kv("DNI",S.client.dni)}${kv("Teléfono",S.client.tel)}${kv("Localidad",S.client.loc)}</div>
+   <div class="bx"><h5>Datos del riesgo</h5>${kv("Tipo",S.risk.type)}${S.risk.rows.filter(r=>r.k||r.v).map(r=>kv(r.k,r.v)).join("")}</div></div>
+   ${S.show.desc&&S.risk.desc.trim()?`<div class="bx desc"><h5>Descripción del riesgo</h5>${esc(S.risk.desc.trim())}</div>`:""}`:"";
 
   const sectionTitle=isFirst
    ?`<div class="st">Opciones de cobertura<small>Valores ${P[2]} en pesos argentinos (ARS)</small></div><div class="ul"></div>`
    :`<div class="st" style="margin-top:4px">Más opciones de cobertura (${pIdx*perPage+1} a ${pIdx*perPage+items.length} de ${S.opts.length})<small>Valores ${P[2]} en pesos argentinos (ARS)</small></div><div class="ul"></div>`;
 
   const bottomBlock=isLast?`
-   ${S.show.sum?`<div class="sum"><div><small>PLAN SELECCIONADO</small><b>${esc(sel.name)}</b></div><div><small>COMPAÑÍA</small><b>${esc(sel.co)}</b></div><div><small>SUMA ASEGURADA</small><b>${money(S.sum)}</b></div><div class="tot"><small>TOTAL ${P[1]}</small><b>${money(sel.price)}</b></div></div>`:""}
+   ${S.show.sum?`<div class="sum"><div><small>Plan seleccionado</small><b>${esc(sel.name)}</b></div><div><small>Compañía</small><b>${esc(sel.co)}</b></div><div><small>Suma asegurada</small><b>${money(S.sum)}</b></div><div class="tot"><small>Total ${P[1].toLowerCase()}</small><b>${money(sel.price)}</b></div></div>`:""}
    ${S.show.notes||a.sign?`<div class="nt"><div>${S.show.notes?`<h3>Condiciones y observaciones</h3><ul>${lines(S.notes).map(x=>`<li>${esc(x.replace(/\{dias\}/g,m.days))}</li>`).join("")}</ul>`:""}</div>${a.sign?`<div class="sg"><img src="${a.sign}" alt=""><i>${esc(a.name)}</i></div>`:""}</div>`:""}`
    :`<div class="cont-hint">Continúa en la página ${pIdx+2} con más alternativas y condiciones generales →</div>`;
 
@@ -114,10 +129,12 @@ function preview(){
  }).join("");
 
  document.querySelectorAll(".sheet").forEach(sh=>{
-  [["--c1",b.c1],["--c2",b.c2],["--c3",b.c3],["--f",ft[0]],["--fh",ft[1]],["--r",b.round+"px"]].forEach(([k,v])=>sh.style.setProperty(k,v));
+  [["--c1",b.c1],["--c2",b.c2],["--c3",b.c3],["--c2t",rgba(b.c2,.16,true)],["--c1s",rgba(b.c1,.18)],["--f",ft[0]],["--fh",ft[1]],["--r",b.round+"px"]].forEach(([k,v])=>sh.style.setProperty(k,v));
  });
+ document.documentElement.style.setProperty("--ac",b.c1);
  fit();
 }
+function rgba(h,a,solid){const m=String(h).replace("#","").match(/^([0-9a-f]{6})$/i);if(!m)return solid?"#eef1f5":"rgba(0,0,0,.12)";const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,bl=n&255;return solid?`rgb(${Math.round(255-(255-r)*a)},${Math.round(255-(255-g)*a)},${Math.round(255-(255-bl)*a)})`:`rgba(${r},${g},${bl},${a})`}
 function fit(){
  const st=$("#stage"),sc=$("#scaler"),k=Math.min(1,st.clientWidth/794);
  sc.style.transform=`scale(${k})`;
@@ -191,8 +208,8 @@ async function pdf(shareWa=false){
  const nm=(S.client.name||"cliente").replace(/[^\w\- ]+/g,"").trim().replace(/ +/g,"_");
  const fileName=`Presupuesto_${S.meta.num}_${nm}.pdf`;
  if(!window.html2canvas||!window.jspdf){window.print();return}
- const btn=document.querySelector(shareWa?'[data-act="wa"]':'[data-act="pdf"]'),txt=btn.textContent,y=scrollY;
- btn.textContent=shareWa?"Preparando WhatsApp…":"Generando PDF…";btn.disabled=true;scrollTo(0,0);
+ const btn=document.querySelector(shareWa?'[data-act="wa"]':'[data-act="pdf"]'),lb=btn.querySelector("span")||btn,txt=lb.textContent,y=scrollY;
+ lb.textContent=shareWa?"Preparando WhatsApp…":"Generando PDF…";btn.disabled=true;scrollTo(0,0);
  try{
   await new Promise(r=>setTimeout(r,200));
   const docPdf=await generatePdfDoc();
@@ -237,6 +254,6 @@ async function pdf(shareWa=false){
  }catch(e){
   if(e?.name!=="AbortError"){console.error(e);if(!shareWa)window.print();}
  }
- finally{scrollTo(0,y);btn.textContent=txt;btn.disabled=false}
+ finally{scrollTo(0,y);lb.textContent=txt;btn.disabled=false}
 }
 form();preview();
